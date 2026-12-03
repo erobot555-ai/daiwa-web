@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daiwa Prototype</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background-color: #fff;
+        color: #333;
+        margin: 0;
+        padding: 16px;
+        max-width: 480px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      h2 {
+        margin: 0 0 24px 0;
+        font-size: 20px;
+        text-align: center;
+      }
+      .buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      button {
+        padding: 22px 16px;
+        font-size: 18px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        text-align: center;
+        line-height: 1.2;
+      }
+      .btn-primary {
+        background-color: #007bff;
+        color: #fff;
+      }
+      .btn-secondary {
+        background-color: #f0f0f0;
+        color: #333;
+      }
+      .options-block, .message-block, .instruction-block {
+        margin-top: 24px;
+      }
+      .option-card {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 12px;
+        background-color: #fafafa;
+      }
+      .option-text {
+        margin: 0 0 10px 0;
+        line-height: 1.4;
+      }
+      .btn-small {
+        width: 100%;
+        padding: 8px;
+        font-size: 14px;
+        border-radius: 6px;
+        background-color: #28a745;
+        color: #fff;
+      }
+      .message-block {
+        border: 1px dashed #ccc;
+        padding: 16px;
+        border-radius: 10px;
+        background-color: #f9f9f9;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        font-size: 15px;
+      }
+      .instruction-block {
+        padding: 16px;
+        border-radius: 10px;
+        background-color: #eef2f5;
+      }
+      ol {
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 8px;
+      }
+      .btn-info {
+        margin-top: 12px;
+        width: 100%;
+        padding: 10px;
+        font-size: 14px;
+        border-radius: 8px;
+        background-color: #6c757d;
+        color: #fff;
+      }
+      .btn-close {
+        margin-top: 12px;
+        width: 100%;
+        padding: 8px;
+        font-size: 14px;
+        border-radius: 8px;
+        background-color: #ccc;
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <h2 id="product-name">Пылесос для большой квартиры</h2>
+
+    <div class="buttons">
+      <button class="btn-secondary" id="btn-seller">Попробуй продавца</button>
+      <button class="btn-primary" id="btn-network">Сообщение для сети</button>
+    </div>
+
+    <!-- Блок с вариантами продавца -->
+    <div id="options-block" class="options-block" style="display:none;">
+      <h3 style="margin:0 0 12px 0; font-size:16px;">Выбери вариант:</h3>
+      <div id="options-list"></div>
+    </div>
+
+    <!-- Блок готового сообщения -->
+    <div id="message-block" class="message-block" style="display:none;">
+      <pre id="message-text"></pre>
+      <button class="btn-info" id="btn-show-instruction">Для своего сайта → Инструкция</button>
+    </div>
+
+    <!-- Инструкция для сайта -->
+    <div id="instruction-block" class="instruction-block" style="display:none;">
+      <h3 style="margin:0 0 12px 0; font-size:16px;">Как разместить на своём сайте:</h3>
+      <ol>
+        <li>Открой админку сайта (CMS или конструктор).</li>
+        <li>Найди карточку товара или страницу категории.</li>
+        <li>Вставь текст (Ctrl+V или Cmd+V).</li>
+        <li>Сохрани изменения и проверь предпросмотр.</li>
+      </ol>
+      <button class="btn-close" id="btn-hide-instruction">Закрыть</button>
+    </div>
+
+    <script>
+      // --- ДАННЫЕ ---
+      const products = [
+        {
+          id: '1',
+          name: 'Пылесос для большой квартиры',
+          benefit: 'Тихий, но собирает шерсть без разводов',
+          offerType: 'пробник',
+        },
+        {
+          id: '2',
+          name: 'Стиральная машина',
+          benefit: 'Вмещает 8 кг, тихая ночью',
+          offerType: 'гарантия',
+        },
+      ];
+      const product = products[0];
+
+      document.getElementById('product-name').textContent = product.name;
+
+      // --- ЛОГИКА ---
+      function getSellerOptions(p) {
+        if (p.offerType === 'пробник') {
+          return [
+            `Как понять, подойдёт ли ${p.name}? Возьмите бесплатный пробник на 1 день. Риск нулевой — платите только если оставите.`,
+            `Не уверены в мощности? Даём пробный запуск в магазине. Если понравится — оформляем покупку.`,
+            `${p.name} — вещь личная. Возьмите мини-версию на пробу домой на сутки. Если не подойдёт — просто вернёте.`,
+          ];
+        }
+        return [`${p.name}: ${p.benefit}. Отличный выбор для вашего магазина.`];
+      }
+
+      function getNetworkMessage(p) {
+        if (p.offerType === 'пробник') {
+          return `🔥 ${p.name}\n${p.benefit}\n\nВозьмите бесплатный пробник на сутки! Если понравится — скидка 10%. Если нет — просто верните. Приходите на тест-драйв!`;
+        }
+        return `🛡️ ${p.name}\n${p.benefit}\n\nГарантия 3 года, доставка включена. Спокойствие и уверенность в каждой детали.`;
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {
+          alert('Не удалось скопировать (разрешите доступ к буферу)');
+          return false;
+        }
+      }
+
+      // --- ИНТЕРФЕЙС ---
+      const btnSeller = document.getElementById('btn-seller');
+      const btnNetwork = document.getElementById('btn-network');
+      const optionsBlock = document.getElementById('options-block');
+      const optionsList = document.getElementById('options-list');
+      const messageBlock = document.getElementById('message-block');
+      const messageText = document.getElementById('message-text');
+      const btnShowInstruction = document.getElementById('btn-show-instruction');
+      const instructionBlock = document.getElementById('instruction-block');
+      const btnHideInstruction = document.getElementById('btn-hide-instruction');
+
+      btnSeller.addEventListener('click', () => {
+        optionsBlock.style.display = 'block';
+        messageBlock.style.display = 'none';
+        instructionBlock.style.display = 'none';
+
+        const opts = getSellerOptions(product);
+        optionsList.innerHTML = '';
+        opts.forEach((opt, i) => {
+          const card = document.createElement('div');
+          card.className = 'option-card';
+          card.innerHTML = `
+            <p class="option-text">${opt}</p>
+            <button class="btn-small" onclick="copyOption('${opt.replace(/'/g, "\\'")}')" type="button">Нравится → Копировать + Инструкция</button>
+          `;
+          optionsList.appendChild(card);
+        });
+      });
+
+      btnNetwork.addEventListener('click', async () => {
+        const msg = getNetworkMessage(product);
+        messageText.textContent = msg;
+        messageBlock.style.display = 'block';
+        optionsBlock.style.display = 'none';
+        instructionBlock.style.display = 'none';
+        await copyText(msg);
+      });
+
+      window.copyOption = async (text) => {
+        await copyText(text);
+        instructionBlock.style.display = 'block';
+      };
+
+      btnShowInstruction.addEventListener('click', () => {
+        instructionBlock.style.display = 'block';
+      });
+
+      btnHideInstruction.addEventListener('click', () => {
+        instructionBlock.style.display = 'none';
+      });
+    </script>
+  </body>
+</html>
